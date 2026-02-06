@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Piket Kelas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        .button {
+            padding: 10px 20px;
+            background-color: #4b6cb7;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .button:hover {
+            background-color: #3a5795;
+            transform: translateY(-2px);
+        }
+        
+        .button-reset {
+            background-color: #dc3545;
+        }
+        
+        .button-reset:hover {
+            background-color: #c82333;
+        }
+        
+        .button-save {
+            background-color: #28a745;
+        }
+        
+        .button-save:hover {
+            background-color: #218838;
+        }
+        
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 5px solid #4b6cb7;
+            padding: 15px;
+            margin: 0 20px 20px;
+            border-radius: 5px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+            gap: 20px;
+        }
+        
+        .students-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .schedule-section {
+            flex: 2;
+            min-width: 500px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        h2 {
+            color: #182848;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4b6cb7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .students-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .student-item {
+            background-color: white;
+            padding: 15px 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            cursor: grab;
+            transition: all 0.2s ease;
+            border: 2px dashed transparent;
+        }
+        
+        .student-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-color: #4b6cb7;
+        }
+        
+        .student-item.dragging {
+            opacity: 0.5;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4b6cb7;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .schedule-table th {
+            background-color: #4b6cb7;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .schedule-table td {
+            padding: 15px;
+            border: 1px solid #eaeaea;
+            text-align: center;
+            min-height: 80px;
+            vertical-align: top;
+        }
+        
+        .day-column {
+            background-color: #f0f4ff;
+            font-weight: bold;
+            color: #182848;
+        }
+        
+        .drop-zone {
+            min-height: 100px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            padding: 10px;
+        }
+        
+        .drop-zone.drag-over {
+            background-color: #e7f3ff;
+            border: 2px dashed #4b6cb7;
+        }
+        
+        .assigned-student {
+            background-color: #4b6cb7;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin: 5px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 150px;
+        }
+        
+        .remove-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+        }
+        
+        .remove-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eaeaea;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .students-section, .schedule-section {
+                min-width: 100%;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calendar-alt"></i> Jadwal Piket Kelas</h1>
+            <p class="subtitle">Atur jadwal piket kelas dengan mudah menggunakan drag & drop</p>
+        </header>
+        
+        <div class="controls">
+            <div>
+                <button class="button" id="addStudentBtn">
+                    <i class="fas fa-user-plus"></i> Tambah Siswa
+                </button>
+                <button class="button button-reset" id="resetBtn">
+                    <i class="fas fa-redo"></i> Reset Jadwal
+                </button>
+            </div>
+            <button class="button button-save" id="saveBtn">
+                <i class="fas fa-save"></i> Simpan Jadwal
+            </button>
+        </div>
+        
+        <div class="info-box">
+            <p><i class="fas fa-info-circle"></i> <strong>Petunjuk:</strong> Drag siswa dari daftar ke kotak hari yang diinginkan. Klik tombol X untuk menghapus siswa dari jadwal.</p>
+        </div>
+        
+        <div class="main-content">
+            <section class="students-section">
+                <h2><i class="fas fa-users"></i> Daftar Siswa</h2>
+                <div class="students-list" id="studentsList">
+                    <!-- Daftar siswa akan diisi oleh JavaScript -->
+                </div>
+            </section>
+            
+            <section class="schedule-section">
+                <h2><i class="fas fa-calendar-week"></i> Jadwal Piket</h2>
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Hari</th>
+                            <th>Petugas Piket</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+                        <!-- Jadwal akan diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </section>
+        </div>
+        
+        <footer>
+            <p>Jadwal Piket Kelas XII-K &copy; 2023 | Dibuat dengan HTML, CSS, dan JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data awal siswa
+        const initialStudents = [
+            "Aafrah syifa", "Nur hidayah", "Ariqah kynera", "Marsyah ridha", 
+            "Syalsiah", "Afiqah dwi", "Nayaka Nala", "Nur Asmi", 
+            "Hasriani", "Ely amelia", "Khalid Rahman", "Lestari Ningrum", 
+            "Maya Indah", "Nugroho Adi", "Oki Pratama", "Putri Melati", 
+            "Rizky Ramadhan", "Siti Khadijah", "Taufik Hidayat", "Umi Kulsum"
+        ];
+        
+        // Hari dalam seminggu
+        const daysOfWeek = [
+            "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"
+        ];
+        
+        // Inisialisasi data dari localStorage atau data awal
+        let students = JSON.parse(localStorage.getItem('piketStudents')) || [...initialStudents];
+        let schedule = JSON.parse(localStorage.getItem('piketSchedule')) || {};
+        
+        // Elemen DOM
+        const studentsList = document.getElementById('studentsList');
+        const scheduleBody = document.getElementById('scheduleBody');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        
+        // Fungsi untuk membuat avatar dari inisial nama
+        function createAvatar(name) {
+            const parts = name.split(' ');
+            let initials = parts[0].charAt(0);
+            if (parts.length > 1) {
+                initials += parts[parts.length - 1].charAt(0);
+            }
+            return initials.toUpperCase();
+        }
+        
+        // Render daftar siswa
+        function renderStudents() {
+            studentsList.innerHTML = '';
+            
+            students.forEach((student, index) => {
+                const studentElement = document.createElement('div');
+                studentElement.className = 'student-item';
+                studentElement.draggable = true;
+                studentElement.id = `student-${index}`;
+                studentElement.dataset.student = student;
+                
+                studentElement.innerHTML = `
+                    <div class="avatar">${createAvatar(student)}</div>
+                    <div>${student}</div>
+                `;
+                
+                // Event listeners untuk drag & drop
+                studentElement.addEventListener('dragstart', handleDragStart);
+                studentElement.addEventListener('dragend', handleDragEnd);
+                
+                studentsList.appendChild(studentElement);
+            });
+        }
+        
+        // Render jadwal
+        function renderSchedule() {
+            scheduleBody.innerHTML = '';
+            
+            daysOfWeek.forEach(day => {
+                const row = document.createElement('tr');
+                
+                // Kolom hari
+                const dayCell = document.createElement('td');
+                dayCell.className = 'day-column';
+                dayCell.textContent = day;
+                row.appendChild(dayCell);
+                
+                // Kolom petugas
+                const dutyCell = document.createElement('td');
+                dutyCell.className = 'drop-zone';
+                dutyCell.dataset.day = day;
+                
+                // Tambahkan siswa yang sudah ditugaskan
+                if (schedule[day] && schedule[day].length > 0) {
+                    schedule[day].forEach(student => {
+                        const studentElement = document.createElement('div');
+                        studentElement.className = 'assigned-student';
+                        studentElement.innerHTML = `
+                            ${student}
+                            <button class="remove-btn" data-day="${day}" data-student="${student}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        dutyCell.appendChild(studentElement);
+                    });
+                } else {
+                    dutyCell.innerHTML = '<p style="color: #999; font-style: italic;">Tidak ada petugas</p>';
+                }
+                
+                // Event listeners untuk drop zone
+                dutyCell.addEventListener('dragover', handleDragOver);
+                dutyCell.addEventListener('dragenter', handleDragEnter);
+                dutyCell.addEventListener('dragleave', handleDragLeave);
+                dutyCell.addEventListener('drop', handleDrop);
+                
+                row.appendChild(dutyCell);
+                scheduleBody.appendChild(row);
+            });
+            
+            // Tambahkan event listener untuk tombol hapus
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', removeStudentFromDay);
+            });
+        }
+        
+        // Fungsi untuk drag & drop
+        let draggedStudent = null;
+        
+        function handleDragStart(e) {
+            draggedStudent = this.dataset.student;
+            this.classList.add('dragging');
+            e.dataTransfer.setData('text/plain', draggedStudent);
+        }
+        
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedStudent = null;
+            
+            // Hapus kelas drag-over dari semua drop zone
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.classList.remove('drag-over');
+            });
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+        
+        function handleDragEnter(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        }
+        
+        function handleDragLeave() {
+            this.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            const day = this.dataset.day;
+            const student = e.dataTransfer.getData('text/plain');
+            
+            // Tambahkan siswa ke hari tersebut
+            addStudentToDay(day, student);
+        }
+        
+        // Fungsi untuk menambahkan siswa ke hari tertentu
+        function addStudentToDay(day, student) {
+            if (!schedule[day]) {
+                schedule[day] = [];
+            }
+            
+            // Cek apakah siswa sudah ada di hari tersebut
+            if (!schedule[day].includes(student)) {
+                schedule[day].push(student);
+                saveToLocalStorage();
+                renderSchedule();
+            }
+        }
+        
+        // Fungsi untuk menghapus siswa dari hari tertentu
+        function removeStudentFromDay(e) {
+            const day = e.currentTarget.dataset.day;
+            const student = e.currentTarget.dataset.student;
+            
+            if (schedule[day]) {
+                const index = schedule[day].indexOf(student);
+                if (index > -1) {
+                    schedule[day].splice(index, 1);
+                    saveToLocalStorage();
+                    renderSchedule();
+                }
+            }
+        }
+        
+        // Fungsi untuk menyimpan data ke localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('piketStudents', JSON.stringify(students));
+            localStorage.setItem('piketSchedule', JSON.stringify(schedule));
+        }
+        
+        // Fungsi untuk menambahkan siswa baru
+        function addNewStudent() {
+            const name = prompt("Masukkan nama siswa baru:");
+            if (name && name.trim() !== '') {
+                students.push(name.trim());
+                saveToLocalStorage();
+                renderStudents();
+            }
+        }
+        
+        // Fungsi untuk mereset jadwal
+        function resetSchedule() {
+            if (confirm("Apakah Anda yakin ingin mereset jadwal? Tindakan ini akan menghapus semua penugasan piket.")) {
+                schedule = {};
+                saveToLocalStorage();
+                renderSchedule();
+            }
+        }
+        
+        // Fungsi untuk menyimpan jadwal
+        function saveSchedule() {
+            saveToLocalStorage();
+            alert("Jadwal berhasil disimpan!");
+        }
+        
+        // Inisialisasi event listeners
+        addStudentBtn.addEventListener('click', addNewStudent);
+        resetBtn.addEventListener('click', resetSchedule);
+        saveBtn.addEventListener('click', saveSchedule);
+        
+        // Inisialisasi aplikasi
+        function init() {
+            renderStudents();
+            renderSchedule();
+        }
+        
+        // Jalankan aplikasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
